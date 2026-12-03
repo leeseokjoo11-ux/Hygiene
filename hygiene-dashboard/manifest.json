@@ -1,0 +1,16 @@
+{
+  "name": "Y26 위생용품 손익 대시보드",
+  "short_name": "위생 손익",
+  "description": "위생용품 법인·카테고리별 Volume, 매출, EBIT, EBITDA 실적 대시보드",
+  "lang": "ko",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#1f4068",
+  "theme_color": "#1f4068",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

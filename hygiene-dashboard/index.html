@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Y26 위생용품 손익 대시보드</title>
+  <meta name="description" content="위생용품 법인·카테고리별 Volume, 매출, EBIT, EBITDA 실적 대시보드">
+  <meta name="theme-color" content="#1f4068">
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="위생 손익">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <!-- 비밀번호 화면 (데이터가 암호화된 경우만) -->
+  <section class="lock" id="lock" hidden>
+    <form class="lock-box" id="lock-form" autocomplete="off">
+      <img src="icons/icon-192.png" alt="" width="64" height="64">
+      <h1>위생용품 손익 대시보드</h1>
+      <p>비밀번호를 입력하세요.</p>
+      <input type="password" id="lock-pw" aria-label="비밀번호" placeholder="비밀번호" required>
+      <label class="lock-remember"><input type="checkbox" id="lock-remember"> 이 기기에서 기억하기</label>
+      <button type="submit" id="lock-btn">열기</button>
+      <p class="lock-err" id="lock-err" hidden>비밀번호가 맞지 않습니다.</p>
+    </form>
+  </section>
+
+  <div class="status" id="status">불러오는 중…</div>
+
+  <main class="hd" id="app" hidden>
+    <header>
+      <div class="hd-titlebar">
+        <h1 class="hd-title">Y26 위생용품 손익 대시보드</h1>
+        <button type="button" class="hd-install" id="btn-install" hidden>앱으로 설치</button>
+      </div>
+      <p class="hd-sub"><span id="t-lastm">—</span> 실적 기준 · Volume(MT), 금액(백만원)</p>
+      <p class="hd-take" id="takeaway"></p>
+    </header>
+
+    <div class="hd-controls">
+      <label class="hd-ctl">법인
+        <select id="f-entity">
+          <option value="MSS">MSS 전체 (MG 포함)</option>
+          <option value="SS">SS</option>
+          <option value="MO">MO</option>
+          <option value="MG">MG</option>
+        </select>
+      </label>
+      <label class="hd-ctl">기간
+        <select id="f-period"></select>
+      </label>
+      <div class="hd-ctl">손익항목
+        <div class="hd-seg" role="group" aria-label="손익항목">
+          <button type="button" data-m="volume">Volume</button><button type="button" data-m="gross">Gross</button><button type="button" data-m="net">Net</button><button type="button" data-m="ebit">EBIT</button><button type="button" data-m="ebitda">EBITDA</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="hd-kpis" id="kpis"></div>
+
+    <div class="hd-grid2">
+      <section class="hd-card">
+        <div>
+          <h2>카테고리별 <span class="js-mname"></span> · 전년 동기 비교</h2>
+          <p class="hd-note"><span class="js-pname"></span> · 막대를 누르면 월별 추이가 그 카테고리로 바뀝니다</p>
+        </div>
+        <div class="hd-chart" id="chart-cat"></div>
+      </section>
+      <section class="hd-card">
+        <div class="hd-card-hd">
+          <div>
+            <h2>월별 추이 · <span class="js-mname"></span></h2>
+            <p class="hd-note">Y26 vs Y25, 선택한 법인·카테고리</p>
+          </div>
+          <label class="hd-ctl">카테고리
+            <select id="f-cat">
+              <option value="Total">Total</option>
+              <option value="WT">WT</option><option value="SN">SN</option><option value="AD">AD</option><option value="BD">BD</option>
+              <option value="WKT">WKT</option><option value="SKT">SKT</option><option value="Mask">Mask</option><option value="Etc.">Etc.</option>
+            </select>
+          </label>
+        </div>
+        <div class="hd-chart" id="chart-trend"></div>
+      </section>
+    </div>
+
+    <section class="hd-card">
+      <div>
+        <h2>카테고리 × 월 <span class="js-mname"></span> (Y26)</h2>
+        <p class="hd-note">색이 진할수록 값이 큽니다. EBIT·EBITDA는 초록 = 흑자, 빨강 = 적자.</p>
+      </div>
+      <div class="hd-chart" id="chart-heat"></div>
+    </section>
+
+    <section class="hd-card">
+      <div>
+        <h2>카테고리 × 손익항목</h2>
+        <p class="hd-note"><span class="js-pname"></span> · Δ는 전년 동기 대비 증감 (초록 = 증가·개선, 빨강 = 감소·악화)</p>
+      </div>
+      <div class="hd-tablewrap">
+        <table class="hd-table">
+          <thead>
+            <tr>
+              <th>카테고리</th>
+              <th class="grp">Volume</th><th>Δ</th>
+              <th class="grp">Gross</th><th>Δ</th>
+              <th class="grp">Net</th><th>Δ</th>
+              <th class="grp">EBIT</th><th>Δ</th><th>EBIT%</th>
+              <th class="grp">EBITDA</th><th>Δ</th>
+            </tr>
+          </thead>
+          <tbody id="tbl-matrix"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <details class="hd-defs">
+      <summary>용어와 기준</summary>
+      <ul>
+        <li>MSS 전체 = SS + MO + MG 합산 (엑셀의 "MSS (MG 포함)" 구간).</li>
+        <li>MG는 엑셀에 EBIT·EBITDA만 있어 Volume·매출은 "—"로 표시합니다.</li>
+        <li>전년 동기 = 같은 월 범위의 Y25 실적. 누계는 Y26 실적이 있는 마지막 달까지입니다.</li>
+        <li>EBIT% = EBIT ÷ Net Sales.</li>
+        <li>Etc.는 SS의 생활용품·위생세트 등 기타 품목입니다.</li>
+        <li>단위: Volume은 MT, 그 외 금액은 백만원.</li>
+      </ul>
+    </details>
+
+    <footer class="hd-foot">
+      <span id="t-source"></span>
+      <button type="button" class="hd-link" id="btn-lock" hidden>잠그기</button>
+    </footer>
+  </main>
+
+  <div class="ios-hint" id="ios-hint" hidden>
+    iPhone/iPad: Safari 하단 <b>공유</b> 버튼 → <b>홈 화면에 추가</b>를 누르면 앱으로 설치됩니다.
+    <button type="button" class="hd-link" id="ios-hint-close">닫기</button>
+  </div>
+
+  <script src="vendor/d3.min.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
